@@ -1,0 +1,29 @@
+# Build outputs
+bin/
+obj/
+out/
+
+# User / IDE files
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Logs and temp
+*.log
+*.tmp
+*.temp
+
+# OS files
+Thumbs.db
+Desktop.ini
+
+# NuGet and tooling caches
+*.nupkg
+packages/
+
+# Test and coverage
+TestResults/
+coverage/

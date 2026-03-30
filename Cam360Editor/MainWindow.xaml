@@ -1,0 +1,288 @@
+<Window x:Class="Cam360Editor.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="360 Footage Editor (MVP)"
+        Height="900"
+        Width="1450"
+        MinHeight="720"
+        MinWidth="1150">
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0"
+                Padding="10"
+                BorderBrush="#22000000"
+                BorderThickness="1"
+                CornerRadius="6"
+                Background="#FFF8F8F8">
+            <DockPanel LastChildFill="True">
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                    <Button x:Name="ImportButton"
+                            Margin="0,0,8,0"
+                            Padding="12,6"
+                            Content="Import Clip"
+                            Click="ImportButton_OnClick" />
+                    <Button x:Name="PlayButton"
+                            Margin="0,0,8,0"
+                            Padding="12,6"
+                            Content="Play"
+                            Click="PlayButton_OnClick" />
+                    <Button x:Name="PauseButton"
+                            Margin="0,0,8,0"
+                            Padding="12,6"
+                            Content="Pause"
+                            Click="PauseButton_OnClick" />
+                    <Button x:Name="StopButton"
+                            Margin="0,0,8,0"
+                            Padding="12,6"
+                            Content="Stop"
+                            Click="StopButton_OnClick" />
+                    <Separator Width="16" Opacity="0" />
+                    <Button x:Name="SplitButton"
+                            Margin="0,0,8,0"
+                            Padding="12,6"
+                            Content="Split At Playhead"
+                            Click="SplitButton_OnClick" />
+                    <Button x:Name="DeleteSegmentButton"
+                            Margin="0,0,8,0"
+                            Padding="12,6"
+                            Content="Delete Segment"
+                            Click="DeleteSegmentButton_OnClick" />
+                    <Button x:Name="MoveLeftButton"
+                            Margin="0,0,8,0"
+                            Padding="12,6"
+                            Content="Move Left"
+                            Click="MoveLeftButton_OnClick" />
+                    <Button x:Name="MoveRightButton"
+                            Padding="12,6"
+                            Content="Move Right"
+                            Click="MoveRightButton_OnClick" />
+                </StackPanel>
+
+                <TextBlock x:Name="StatusText"
+                           Margin="10,0,0,0"
+                           VerticalAlignment="Center"
+                           HorizontalAlignment="Right"
+                           Text="Import a 360 clip to begin."
+                           FontWeight="SemiBold"
+                           Foreground="#FF303030"
+                           TextWrapping="Wrap" />
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="0,12,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2.25*" />
+                <ColumnDefinition Width="1.2*" />
+            </Grid.ColumnDefinitions>
+
+            <Grid Grid.Column="0" Margin="0,0,12,0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="1.15*" />
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0"
+                        Background="Black"
+                        CornerRadius="6"
+                        BorderBrush="#33000000"
+                        BorderThickness="1">
+                    <Grid>
+                        <MediaElement x:Name="PreviewPlayer"
+                                      LoadedBehavior="Manual"
+                                      UnloadedBehavior="Stop"
+                                      Stretch="Uniform"
+                                      MediaOpened="PreviewPlayer_OnMediaOpened"
+                                      MediaEnded="PreviewPlayer_OnMediaEnded" />
+
+                        <Border HorizontalAlignment="Left"
+                                VerticalAlignment="Top"
+                                Margin="10"
+                                Padding="8,4"
+                                Background="#66000000"
+                                CornerRadius="4">
+                            <TextBlock Foreground="White"
+                                       FontSize="12"
+                                       Text="Source Clip Preview" />
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Row="1"
+                        Margin="0,10,0,10"
+                        Padding="10"
+                        BorderBrush="#22000000"
+                        BorderThickness="1"
+                        CornerRadius="6"
+                        Background="#FFF8F8F8">
+                    <StackPanel>
+                        <Slider x:Name="PlayheadSlider"
+                                Minimum="0"
+                                Maximum="1"
+                                Value="0"
+                                IsEnabled="False"
+                                ValueChanged="PlayheadSlider_OnValueChanged"
+                                PreviewMouseDown="PlayheadSlider_OnPreviewMouseDown"
+                                PreviewMouseUp="PlayheadSlider_OnPreviewMouseUp" />
+
+                        <DockPanel Margin="0,6,0,0">
+                            <TextBlock x:Name="PlayheadText"
+                                       Text="Playhead: 00:00:00.000"
+                                       FontFamily="Consolas"
+                                       FontSize="13"
+                                       DockPanel.Dock="Left" />
+                            <TextBlock x:Name="SourceDurationText"
+                                       Text="Source Duration: 00:00:00.000"
+                                       FontFamily="Consolas"
+                                       FontSize="13"
+                                       HorizontalAlignment="Right"
+                                       DockPanel.Dock="Right" />
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Row="2"
+                        Padding="10"
+                        BorderBrush="#22000000"
+                        BorderThickness="1"
+                        CornerRadius="6"
+                        Background="#FFF8F8F8">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <DockPanel Grid.Row="0" Margin="0,0,0,8">
+                            <TextBlock Text="Timeline Segments"
+                                       FontWeight="Bold"
+                                       FontSize="14"
+                                       DockPanel.Dock="Left" />
+                            <TextBlock x:Name="OutputDurationText"
+                                       Text="Edited Duration: 00:00:00.000"
+                                       FontFamily="Consolas"
+                                       FontSize="13"
+                                       HorizontalAlignment="Right"
+                                       DockPanel.Dock="Right" />
+                        </DockPanel>
+
+                        <ListView x:Name="SegmentListView" Grid.Row="1" SelectionChanged="SegmentListView_OnSelectionChanged">
+                            <ListView.View>
+                                <GridView AllowsColumnReorder="False">
+                                    <GridViewColumn Header="#" Width="35" DisplayMemberBinding="{Binding SegmentNumber}" />
+                                    <GridViewColumn Header="Source Start" Width="130" DisplayMemberBinding="{Binding SourceStartDisplay}" />
+                                    <GridViewColumn Header="Source End" Width="130" DisplayMemberBinding="{Binding SourceEndDisplay}" />
+                                    <GridViewColumn Header="Duration" Width="130" DisplayMemberBinding="{Binding DurationDisplay}" />
+                                </GridView>
+                            </ListView.View>
+                        </ListView>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <Border Grid.Column="1"
+                    Padding="10"
+                    BorderBrush="#22000000"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Background="#FFF8F8F8">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Margin="0,0,0,10">
+                        <TextBlock Text="Clip" FontWeight="Bold" FontSize="14" />
+                        <TextBlock x:Name="SourceFileText"
+                                   Margin="0,4,0,0"
+                                   Text="No clip loaded"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" Margin="0,0,0,12">
+                        <TextBlock Text="360 Effect Mode" FontWeight="Bold" FontSize="14" />
+                        <ComboBox x:Name="EffectModeCombo"
+                                  Margin="0,6,0,0"
+                                  SelectionChanged="EffectModeCombo_OnSelectionChanged" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="2" Margin="0,0,0,8">
+                        <TextBlock Text="Orientation Keyframes (Hold Between Keys)"
+                                   FontWeight="Bold"
+                                   FontSize="14" />
+                        <TextBlock Margin="0,2,0,0"
+                                   Text="Add keyframes to orient the camera (yaw/pitch/roll). Time is in edited timeline seconds."
+                                   TextWrapping="Wrap"
+                                   Foreground="#FF555555" />
+                    </StackPanel>
+
+                    <DataGrid x:Name="KeyframeGrid"
+                              Grid.Row="3"
+                              Margin="0,0,0,10"
+                              AutoGenerateColumns="False"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              HeadersVisibility="Column"
+                              SelectionMode="Single"
+                              SelectionUnit="FullRow"
+                              SelectionChanged="KeyframeGrid_OnSelectionChanged"
+                              CellEditEnding="KeyframeGrid_OnCellEditEnding">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="#" Width="35" IsReadOnly="True" Binding="{Binding KeyframeNumber}" />
+                            <DataGridTextColumn Header="Time (s)" Width="*" Binding="{Binding TimeSeconds, StringFormat=F3, UpdateSourceTrigger=PropertyChanged}" />
+                            <DataGridTextColumn Header="Yaw" Width="*" Binding="{Binding YawDegrees, StringFormat=F2, UpdateSourceTrigger=PropertyChanged}" />
+                            <DataGridTextColumn Header="Pitch" Width="*" Binding="{Binding PitchDegrees, StringFormat=F2, UpdateSourceTrigger=PropertyChanged}" />
+                            <DataGridTextColumn Header="Roll" Width="*" Binding="{Binding RollDegrees, StringFormat=F2, UpdateSourceTrigger=PropertyChanged}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <StackPanel Grid.Row="4" Orientation="Horizontal" Margin="0,0,0,10">
+                        <Button x:Name="AddKeyframeButton"
+                                Width="130"
+                                Margin="0,0,8,0"
+                                Padding="10,6"
+                                Content="Add Keyframe"
+                                Click="AddKeyframeButton_OnClick" />
+                        <Button x:Name="RemoveKeyframeButton"
+                                Width="130"
+                                Padding="10,6"
+                                Content="Remove Keyframe"
+                                Click="RemoveKeyframeButton_OnClick" />
+                    </StackPanel>
+
+                    <Button x:Name="ExportButton"
+                            Grid.Row="5"
+                            Padding="12,8"
+                            HorizontalAlignment="Stretch"
+                            Content="Export Edited Clip"
+                            FontWeight="SemiBold"
+                            Click="ExportButton_OnClick" />
+                </Grid>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="2"
+                Padding="10"
+                BorderBrush="#22000000"
+                BorderThickness="1"
+                CornerRadius="6"
+                Background="#FFF8F8F8">
+            <TextBlock x:Name="ExportLogText"
+                       Text="Ready."
+                       TextWrapping="Wrap" />
+        </Border>
+    </Grid>
+</Window>
